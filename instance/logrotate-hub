@@ -1,0 +1,23 @@
+# Beeper Server logs stay on the instance (they can contain message text): 7 days.
+__BEEPER_HOME__/.beeper/logs/profiles/*.log {
+	su beeper beeper
+	daily
+	rotate 7
+	maxage 7
+	missingok
+	notifempty
+	compress
+	delaycompress
+	copytruncate
+}
+
+/var/log/hub/*.log {
+	daily
+	rotate 7
+	maxage 7
+	missingok
+	notifempty
+	compress
+	delaycompress
+	copytruncate
+}

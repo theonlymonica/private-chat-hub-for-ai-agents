@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest>=8
+# The libraries of the Lambda function, for its local tests
+-r tasks/requirements.txt

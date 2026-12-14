@@ -1,0 +1,14 @@
+[Unit]
+Description=Hub: write the Caddy environment from the current Beeper port and token
+After=network-online.target user@__BEEPER_UID__.service
+Wants=network-online.target
+ConditionPathExists=__BEEPER_HOME__/.beeper/targets/server.json
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hub/hub-configure.sh
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

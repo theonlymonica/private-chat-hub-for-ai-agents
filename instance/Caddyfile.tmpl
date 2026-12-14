@@ -1,0 +1,73 @@
+# Caddy configuration of the Hub instance. setup.sh replaces the two words between
+# double underscores. The {$NAME} values come from /etc/caddy/hub.env, which
+# hub-configure.sh writes. Caddy replaces {$NAME} when it reads this file, so a
+# "systemctl reload caddy" is enough to apply a new hub.env.
+{
+	# The admin API can read and replace the whole configuration, secrets included:
+	# keep it on a socket that only the user caddy can open.
+	admin unix//run/caddy/admin.sock
+
+	email __HUB_EMAIL__
+	acme_ca {$ACME_DIRECTORY}
+	acme_eab {
+		key_id {$EAB_KID}
+		mac_key {$EAB_HMAC}
+	}
+
+	# The instance listens on 443 only: no HTTP to HTTPS redirect on port 80.
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
+
+__HUB_DOMAIN__:443 {
+	tls {
+		# ACM issues ACME certificates only for RSA 2048 and ECDSA P-384 keys.
+		key_type p384
+		issuer acme {
+			# ACM pre-approves the domain, so there is no challenge to solve.
+			disable_http_challenge
+			# ACM can need two minutes to issue a certificate.
+			timeout 5m
+		}
+	}
+
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10MiB
+			roll_keep 7
+			roll_keep_for 168h
+		}
+		# Caddy never logs bodies. The two headers that carry secrets are removed.
+		format filter {
+			wrap json
+			fields {
+				request>headers>Authorization delete
+				request>headers>X-Hub-Key delete
+			}
+		}
+	}
+
+	@mcp path /v0/mcp
+	handle @mcp {
+		@authorized header X-Hub-Key {$HUB_KEY}
+		handle @authorized {
+			reverse_proxy 127.0.0.1:{$BEEPER_PORT} {
+				header_up -X-Hub-Key
+				header_up Authorization "Bearer {$BEEPER_TOKEN}"
+				header_up Host {upstream_hostport}
+				# Send streaming responses (server-sent events) without buffering.
+				flush_interval -1
+			}
+		}
+		handle {
+			respond 401
+		}
+	}
+
+	# The REST API of Beeper and every other path are never exposed.
+	handle {
+		respond 404
+	}
+}

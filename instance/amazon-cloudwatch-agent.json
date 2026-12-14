@@ -1,0 +1,41 @@
+{
+  "agent": {
+    "metrics_collection_interval": 60,
+    "run_as_user": "root",
+    "omit_hostname": true
+  },
+  "metrics": {
+    "namespace": "__HUB_METRIC_NAMESPACE__",
+    "aggregation_dimensions": [["Host"]],
+    "metrics_collected": {
+      "mem": {
+        "measurement": ["mem_used_percent"],
+        "append_dimensions": { "Host": "__HUB_METRIC_HOST__" }
+      },
+      "disk": {
+        "measurement": ["disk_used_percent"],
+        "resources": ["/"],
+        "drop_device": true,
+        "append_dimensions": { "Host": "__HUB_METRIC_HOST__" }
+      }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/hub/hub-health.log",
+            "log_group_name": "__HUB_HEALTH_LOG_GROUP__",
+            "log_stream_name": "{instance_id}"
+          },
+          {
+            "file_path": "/var/log/caddy/access.log",
+            "log_group_name": "__HUB_CADDY_LOG_GROUP__",
+            "log_stream_name": "{instance_id}"
+          }
+        ]
+      }
+    }
+  }
+}

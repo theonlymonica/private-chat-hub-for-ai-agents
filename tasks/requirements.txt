@@ -1,0 +1,7 @@
+# Libraries of the hub-tasks Lambda function. Versions were the latest stable in December 2026.
+mcp==2.3.0
+pydantic==2.14.4
+httpx==0.29.0
+boto3==1.44.23
+# Time zone data for zoneinfo: the Lambda runtime image may not have it.
+tzdata==2026.6

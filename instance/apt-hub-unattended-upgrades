@@ -1,0 +1,13 @@
+// Hub: security and regular updates of the Ubuntu archive, and Caddy from its own
+// repository. Reboot at 04:00 (Europe/Berlin) when an update needs it.
+Unattended-Upgrade::Allowed-Origins {
+	"${distro_id}:${distro_codename}";
+	"${distro_id}:${distro_codename}-security";
+	"${distro_id}:${distro_codename}-updates";
+};
+Unattended-Upgrade::Origins-Pattern {
+	"origin=cloudsmith/caddy/stable";
+};
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "04:00";

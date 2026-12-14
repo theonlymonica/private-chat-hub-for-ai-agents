@@ -1,0 +1,8 @@
+[Unit]
+Description=Hub health metrics for CloudWatch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hub/hub-health.sh

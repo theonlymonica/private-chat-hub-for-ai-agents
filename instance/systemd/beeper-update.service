@@ -1,0 +1,9 @@
+[Unit]
+Description=Hub: update the Beeper CLI and Beeper Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/hub/beeper-update.sh
+TimeoutStartSec=1h
